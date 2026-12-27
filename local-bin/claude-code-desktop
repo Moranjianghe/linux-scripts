@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 預設使用當前目錄
+DIR="${1:-.}"
+
+if [[ $# -gt 1 ]]; then
+    echo "用法: claude-desktop [目錄]"
+    exit 1
+fi
+
+# 檢查目錄
+if [[ ! -d "$DIR" ]]; then
+    echo "錯誤：目錄不存在：$DIR"
+    exit 1
+fi
+
+# 轉換為絕對路徑
+DIR="$(realpath -- "$DIR")"
+
+# URL 編碼並啟動 Claude Desktop
+URL="$(python3 -c \
+    'import sys, urllib.parse; print("claude://code/new?folder=" + urllib.parse.quote(sys.argv[1], safe=""))' \
+    "$DIR")"
+
+exec xdg-open "$URL"
